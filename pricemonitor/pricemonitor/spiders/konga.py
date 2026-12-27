@@ -21,7 +21,6 @@ class KongaSpider(scrapy.Spider):
         product = None
         price = None
 
-        # 1. Parse structured LD+JSON schemas securely
         schemas = response.css('script[type="application/ld+json"]::text').getall()
         for schema_text in schemas:
             try:
@@ -29,14 +28,12 @@ class KongaSpider(scrapy.Spider):
                 if data.get("@type") == "Product" or "Product" in str(data.get("@context", "")):
                     product = data.get("name")
                     
-                    # Handle varying brand data nesting types securely
                     brand_data = data.get("brand")
                     if isinstance(brand_data, dict):
                         brand = brand_data.get("name")
                     else:
                         brand = brand_data
                     
-                    # Handle offers data nesting securely
                     offers = data.get("offers", {})
                     if isinstance(offers, dict):
                         price = offers.get("price")
@@ -46,7 +43,7 @@ class KongaSpider(scrapy.Spider):
             except Exception:
                 continue
 
-        # 2. Resilient fallback to traditional CSS selectors if schema metadata is missing
+        # Fallback to traditional CSS selectors if schema metadata is missing
         if not product:
             product = response.css('h1::text, h2.product-name::text').get()
         if not price:
@@ -54,12 +51,10 @@ class KongaSpider(scrapy.Spider):
             if raw_price:
                 price = ''.join(c for c in raw_price if c.isdigit() or c == '.')
 
-        # Validate that we extracted essential fields successfully
         if not product or price is None:
             self.logger.warning(f"Skipping page due to missing mandatory data: {response.url}")
             return
 
-        # 3. Clean and cast values directly to match your SQLALchemy definitions
         item = PricemonitorItem()
         item['store'] = 'Konga'
         item['brand'] = str(brand).strip() if brand else "Generic"
@@ -71,7 +66,6 @@ class KongaSpider(scrapy.Spider):
             self.logger.error(f"Could not convert price value '{price}' to float on page: {response.url}")
             return
 
-        # Evaluate stock status seamlessly
         schema_avail = response.css('script[type="application/ld+json"]::text').re_first(r'"availability"\s*:\s*"([^"]+)"')
         item['availability'] = "In stock" if schema_avail and "InStock" in schema_avail else "Out of stock"
         
