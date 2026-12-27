@@ -25,16 +25,16 @@ def send_alert(event_type, product_name, old_price=None, new_price=None, url=Non
     
     if event_type ==  'Price Drop':
         message = (
-            f"📉 <b>Price Drop!</b>\n"
+            f"<b>Price Drop!</b>\n"
             f"Product: {product_name}\n"
             f"Old Price: ₦{old_price:,.2f}\n"
-            f"New Price: ₦{new_price:,.2f} 🎉\n"
+            f"New Price: ₦{new_price:,.2f}\n"
             f"<a href='{url}'>View Product</a>"
         )
 
     elif event_type == 'Price Increase':
         message = (
-            f"📈 <b>Price Increase!</b>\n"
+            f"<b>Price Increase!</b>\n"
             f"Product: {product_name}\n"
             f"Old Price: ₦{old_price:,.2f}\n"
             f"New Price: ₦{new_price:,.2f}\n"
